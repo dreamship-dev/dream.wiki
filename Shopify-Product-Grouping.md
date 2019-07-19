@@ -1,27 +1,33 @@
-# Product Grouping Code
+# Shopify Product Grouping
 Step-by-step guide to implement product grouping into any Shopify theme.
 
-- Overview
-- Theme Setup
-- Product Grouping
-- Customization
-- Limitations
+- [Overview](https://github.com/dreamship-dev/dream/wiki/Product-Grouping/_edit#overview)
+- [Theme Setup](https://github.com/dreamship-dev/dream/wiki/Product-Grouping/_edit#theme_setup)
+- [Product Grouping](https://github.com/dreamship-dev/dream/wiki/Product-Grouping/_edit#product_grouping)
+- [Customization](https://github.com/dreamship-dev/dream/wiki/Product-Grouping/_edit#customization)
+- [Limitations](https://github.com/dreamship-dev/dream/wiki/Product-Grouping/_edit#limitations)
 
+
+<br>
 
 ## Overview
 Product grouping effectively allows sellers to bypass the 100-variant limit by showing similar designed products on the same page in the same way a product option (color, size, etc.) is displayed. Grouped products can also be shown as thumbnail images.
 
 The grouping is controlled using product `tags` in Shopify and can easily be edited in Shopify for any product.
 
-
+![](https://i.ibb.co/KbX3YQp/ezgif-com-optimize.gif)
 
 ###  
 
+
+<br>
 
 ## Theme Setup
 
 ### 1. Setup
 
+
+<br>
 
 ## Product Grouping
 The grouping of products is controlled using product `tags` in Shopify and can be added to any product.
@@ -32,6 +38,7 @@ The grouping of products is controlled using product `tags` in Shopify and can b
 ### Group tag naming
 
 
+<br>
 
 ## Customization
 
@@ -47,7 +54,9 @@ Inside of `collection.json.liquid` you will see the following code:
 {%- endif -%}
 ```
 
-### Limitations
+<br>
+
+## Limitations
 
 **Product Grouping Limits**
 The current product grouping code supports up to 50 grouped products.
