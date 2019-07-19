@@ -2,13 +2,14 @@
 Step-by-step guide to implement product grouping into any Shopify theme.
 
 - [Overview](#overview)
-- [Theme Setup](#theme_setup)
-- [Product Grouping](#product_grouping)
+- [Theme Setup](#theme-setup)
+- [Product Grouping](#product-grouping)
 - [Customization](#customization)
 - [Limitations](#limitations)
 
 
 <br>
+
 
 ## Overview
 Product grouping effectively allows sellers to bypass the 100-variant limit by showing similar designed products on the same page in the same way a product option (color, size, etc.) is displayed. Grouped products can also be shown as thumbnail images.
@@ -17,10 +18,9 @@ The grouping is controlled using product `tags` in Shopify and can easily be edi
 
 ![](https://i.ibb.co/KbX3YQp/ezgif-com-optimize.gif)
 
-###  
-
 
 <br>
+
 
 ## Theme Setup
 
@@ -29,16 +29,41 @@ The grouping is controlled using product `tags` in Shopify and can easily be edi
 
 <br>
 
+
 ## Product Grouping
 The grouping of products is controlled using product `tags` in Shopify and can be added to any product.
 
 **Note: Dreamship will automatically add group tags to products uploaded via the bulk uploader**
 
+![](https://i.ibb.co/8DHfRQG/Screen-Shot-2019-07-19-at-4-14-43-PM.png)
 
 ### Group tag naming
+Tags must start with `group-` and look like `group-TAG-NAME` where TAG-NAME can be anything you choose.
+
+Works:
+`group-3902340209`, `group-tropical-designs`, `group-my_shirt_is_awesome`
+
+Doesn't work:
+`GROUP-232332`, `groups-239402`, `group230403`, `group_320420`
+
+### How it works
+1. Add the same group tag to every product you want to group together.
+2. You're done!
+
+### Advanced: Multiple tags
+Group tags can be stacked, allowing you to build special product grouping if needed.
+For example, Product 2 will show Product 1 and Product 3 on its page, and show up on both of Product 1 and Product 2's page. However, Product 1 and Product 3 will never be on each other's pages.
+
+Product 1 : group-a
+Product 2 : group-a, group-b
+Product 3 : group-b
+
+
+
 
 
 <br>
+
 
 ## Customization
 
@@ -54,7 +79,10 @@ Inside of `collection.json.liquid` you will see the following code:
 {%- endif -%}
 ```
 
+You can add a new 
+
 <br>
+
 
 ## Limitations
 
