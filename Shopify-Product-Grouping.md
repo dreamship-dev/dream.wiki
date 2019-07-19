@@ -1,11 +1,11 @@
 # Shopify Product Grouping
 Step-by-step guide to implement product grouping into any Shopify theme.
 
-- [Overview](https://github.com/dreamship-dev/dream/wiki/Product-Grouping/_edit#overview)
-- [Theme Setup](https://github.com/dreamship-dev/dream/wiki/Product-Grouping/_edit#theme_setup)
-- [Product Grouping](https://github.com/dreamship-dev/dream/wiki/Product-Grouping/_edit#product_grouping)
-- [Customization](https://github.com/dreamship-dev/dream/wiki/Product-Grouping/_edit#customization)
-- [Limitations](https://github.com/dreamship-dev/dream/wiki/Product-Grouping/_edit#limitations)
+- [Overview](#overview)
+- [Theme Setup](#theme_setup)
+- [Product Grouping](#product_grouping)
+- [Customization](#customization)
+- [Limitations](#limitations)
 
 
 <br>
