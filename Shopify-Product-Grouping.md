@@ -18,13 +18,49 @@ The grouping is controlled using product `tags` in Shopify and can easily be edi
 
 ![](https://i.ibb.co/KbX3YQp/ezgif-com-optimize.gif)
 
+This guide assumes you have some knowledge of Theme development, but will keep it as simple as possible for beginners. 
+
 
 <br>
 
 
 ## Theme Setup
 
-### 1. Setup
+### Step 1: Backup theme
+Before starting any work its important that you create a duplicate of your existing theme to work on.
+1. From your Shopify admin, go to **Online Store** > **Themes**.
+2. For the theme that you want to duplicate, click **Actions** > **Duplicate**.
+
+View [Shopify docs](https://help.shopify.com/en/manual/using-themes/managing-themes/duplicating-themes) for additional reference.
+
+### Step 2: Create collection.json.liquid file
+
+1. From your Shopify admin, go to **Online Store** > **Themes**.
+2. For the theme that you want to edit, click **Actions** > **Edit Code**.
+3. Under Templates, click **Add a new template**
+
+![](https://i.ibb.co/gg71sPB/Screen-Shot-2019-07-19-at-4-43-56-PM.png)
+
+4. When prompted, create a new template for `collection` and call it `json`.
+![](https://i.ibb.co/QmhZLXV/Screen-Shot-2019-07-19-at-4-45-10-PM.png)
+
+5. Select the newly created file `collection.json.liquid` and paste the following code:
+```
+{%- layout none -%}
+{%- paginate collection.products by 50 -%}
+  [
+  {%- for product in collection.products -%}
+    {%- if product.metafields.dreamship.product -%}
+      {%- assign title = product.metafields.dreamship.product -%}
+    {%- else -%}
+      {%- assign title = product.title -%}
+    {%- endif -%}
+    {"id": {{- product.id -}},"title": "{{- title -}}","url": "{{- product.url -}}","thumbnail": "{{- product.featured_image | img_url: '160x160' -}}","tags": {{- product.tags | json -}}}{%-if product.id != collection.products.last.id -%},{%-endif-%}
+  {%- endfor -%}
+  ]
+{%- endpaginate -%}
+```
+6. Save the file
 
 
 <br>
@@ -83,7 +119,7 @@ Inside of `collection.json.liquid` you will see the following code:
 {%- endif -%}
 ```
 
-Change it to look like:
+Replace it with:
 ```
 {% if product.metafields.NAMESPACE.KEY %}
   {%- assign title = product.metafields.NAMESPACE.KEY -%}
@@ -98,16 +134,52 @@ Replace `NAMESPACE` and `KEY` to match the namespaces and keys you used for your
 [Learn more about Shopify metafields](https://help.shopify.com/en/manual/products/metafields)
 
 
+**Always using the product title:**
+If you don't want to use metafields, and only want to use the product title follow the steps below.
+
+Inside of `collection.json.liquid` you will see the following code:
+```
+{%- if product.metafields.dreamship.product -%}
+  {%- assign title = product.metafields.dreamship.product -%}
+{%- else -%}
+  {%- assign title = product.title -%}
+{%- endif -%}
+```
+
+Replace it with:
+```
+{%- assign title = product.title -%}
+```
+
+### Advanced: Additional product data
+If you want additional product data to be sent over you can add it yourself easily in the collection.json.liquid file.
+This code essentially is generating json we can consume on the product page. 
+
+Inside of `collection.json.liquid` you will see the following code:
+```
+ {"id": {{- product.id -}},"title": "{{- title -}}","url": "{{- product.url -}}","thumbnail": "{{- product.featured_image | img_url: '160x160' -}}","tags": {{- product.tags | json -}}}{%-if product.id != collection.products.last.id -%},{%-endif-%}
+```
+
+You can add any product attribute to this. See the [Shopify Product API docs](https://help.shopify.com/en/api/reference/products/product) for reference.
+
+For example, if I wanted to add the `vendor`, I would replace the code above with:
+```
+{"id": {{- product.id -}}, "vendor": {{- product.vendor -}},"title": "{{- title -}}","url": "{{- product.url -}}","thumbnail": "{{- product.featured_image | img_url: '160x160' -}}","tags": {{- product.tags | json -}}}{%-if product.id != collection.products.last.id -%},{%-endif-%}
+```
+
+Note the `"vendor": {{- product.vendor -}},` added after the id.
+
+
 
 <br>
 
 
 ## Limitations
 
-**Product Grouping Limits**
+#### Product Grouping Limits
 The current product grouping code supports up to 50 grouped products.
 
-**Grouped Products Don't Load**
+#### Grouped Products Don't Load
 In rare cases (<1%), the javascript used to load the grouped products will not execute on the page.
 More works needs to be done to determine the root cause and fix the issue. 
 If you are able to successfully reproduce the error please reach out to dev@dreamship.com.
