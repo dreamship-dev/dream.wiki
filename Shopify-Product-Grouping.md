@@ -54,10 +54,11 @@ Doesn't work:
 Group tags can be stacked, allowing you to build special product grouping if needed.
 For example, Product 2 will show Product 1 and Product 3 on its page, and show up on both of Product 1 and Product 2's page. However, Product 1 and Product 3 will never be on each other's pages.
 
-Product 1 : group-a
-Product 2 : group-a, group-b
-Product 3 : group-b
-
+Product | Group
+--- | ---
+Product 1 | group-a
+Product 2 | group-a, group-b
+Product 3 | group-b
 
 
 
@@ -68,7 +69,10 @@ Product 3 : group-b
 ## Customization
 
 ### Product Name
-The current
+The current name used inside of the dropdown can be customzied.
+By default it is the title of the actual product, however, Dreamship typically adds metadata to the product on upload to created a cleaner .
+
+**Using your own metadata:**
 
 Inside of `collection.json.liquid` you will see the following code:
 ```
@@ -79,7 +83,21 @@ Inside of `collection.json.liquid` you will see the following code:
 {%- endif -%}
 ```
 
-You can add a new 
+Change it to look like:
+```
+{% if product.metafields.NAMESPACE.KEY %}
+  {%- assign title = product.metafields.NAMESPACE.KEY -%}
+{%- elsif product.metafields.dreamship.product -%}
+  {%- assign title = product.metafields.dreamship.product -%}
+{%- else -%}
+  {%- assign title = product.title -%}
+{%- endif -%}
+```
+
+Replace `NAMESPACE` and `KEY` to match the namespaces and keys you used for your metadata.
+[Learn more about Shopify metafields](https://help.shopify.com/en/manual/products/metafields)
+
+
 
 <br>
 
