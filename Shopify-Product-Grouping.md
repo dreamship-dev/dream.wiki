@@ -119,13 +119,13 @@ Follow this to add a select dropdown similar to other product options (size, col
 
 1. Inside of the code editor, open the `product-template.liquid` file in the `Section` folder.
 2. Find the product form. It probably looks something like this `{% form 'product'...`
-3. Add a new `<select>` element with the id attribute `ProductGroupSelector`. It should look something similar to below. Be sure to add all of the existing styles classes from your current theme.
+3. Add a new `<select>` element with the id attribute `ProductGroupSelect` with an outer div that has a class attribute `ProductGroup`. It should look something similar to below. Be sure to add all of the existing styles classes from your current theme.
 ```
 {% form 'product' ... %}
 
-<div class="selector-wrapper js product-form__item">
+<div class="ProductGroup selector-wrapper js product-form__item">
   <label>Product</label>
-  <select class="single-option-selector single-option-selector-product-type product-form__input" id="ProductGroupSelector" data-name="product-type" data-index="option0"></select>
+  <select class="single-option-selector single-option-selector-product-type product-form__input" id="ProductGroupSelect" data-name="product-type" data-index="option0"></select>
 </div>
 
 ...
@@ -146,7 +146,7 @@ console.log(product.title)
 
 With:
 ```
-$('#ProductGroupSelector')
+$('#ProductGroupSelect')
     .append($("<option></option>")
     .attr("value", product.id)
     .attr("data-url", product.url)
@@ -160,20 +160,70 @@ This will now add all of the different options into the select dropdown.
 
 5. Last we need to add functionality to deal. Underneath the .each loop add the following code:
 ```
+$('#ProductGroupSelect').val({{ product.id }});
+$('#ProductGroupSelect').change(function() {
+    var url = $("#ProductGroupSelect option:selected")[0].attributes['data-url'].value
+    location.replace(url);
+});
 ```
 
-6. Optional: We can hide the dropdown element until data has been successfully loaded by adding the following 
-code:
+Altogether the code at the bottom should look something like this:
 ```
+{% comment %}
+---------------- PRODUCT GROUPING  ----------------
+{% endcomment %}
+{% assign group_tags = product.tags | where: "group-" %}
+{% assign has_group_tags = false %}
+{% if group_tags.size > 0 %}
+  {% assign has_group_tags = true %}
+{% endif %}
+{% for tag in group_tags %}
+<script>
+    (function() {
+        let requestUrl = "/collections/all/{{ tag }}?view=json";
+        let request = new XMLHttpRequest();
+        request.open("GET", requestUrl);
+        request.onload = function() {
+            if (request.status >= 200 && request.status < 300) {
+                let products = JSON.parse(request.response);
+
+                // Sort products A-Z
+                products.sort(function(a, b){
+                  if(a.title < b.title) { return -1; }
+                  if(a.title > b.title) { return 1; }
+                  return 0;
+                });
+
+                // loop through each product
+                $.each(products, function(key, product) {
+                   $('#ProductGroupSelect')
+                        .append($("<option></option>")
+                        .attr("value", product.id)
+                        .attr("data-url", product.url)
+                        .text(product.title)
+                    )
+                });
+
+                // select functionality
+                $('#ProductGroupSelect').val({{ product.id }});
+                $('#ProductGroupSelect').change(function() {
+                    let url =$("#ProductGroupSelect option:selected")[0].attributes['data-url'].value
+                    location.replace(url);
+                });
+            };
+        };
+        request.send();
+    })();
+</script>
+{% endfor %}
+{% comment %}
+---------------- END PRODUCT GROUPING  ----------------
+{% endcomment %}
 ```
 
-Altogether it should look something like this:
-```
-```
 
 
-
-### Last Step: Publish theme
+### Step 5: Publish theme
 Once you've tested that everything works, be sure to publish the new theme to your store.
 1. From your Shopify admin, go to **Online Store** > **Themes**.
 2. For the theme that you want to publish, click **Actions** > **Publish**.
