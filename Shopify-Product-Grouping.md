@@ -18,7 +18,7 @@ The grouping is controlled using product `tags` in Shopify and can easily be edi
 
 ![](https://i.ibb.co/KbX3YQp/ezgif-com-optimize.gif)
 
-This guide assumes you have some knowledge of Theme development, but will keep it as simple as possible for beginners. 
+This guide assumes you have some knowledge of Theme development, but will keep it as simple as possible for beginners. As of creating this (July 2019), Shopify liquid syntax does not have a way to get all products by a tag. So in order to show grouped products, we need to use a mix of javascript and template code to get everything working.
 
 
 <br>
@@ -61,6 +61,64 @@ View [Shopify docs](https://help.shopify.com/en/manual/using-themes/managing-the
 {%- endpaginate -%}
 ```
 6. Save the file
+
+
+### Step 3: Adding grouped product data onto the product page
+1. Inside of the code editor, open the `product-template.liquid` file in the `Section` folder.
+2. Paste the following code at the very top of the file:
+```
+{% comment %}
+---------------- PRODUCT GROUPING  ----------------
+{% endcomment %}
+{% assign group_tags = product.tags | where: "group-" %}
+{% assign has_group_tags = false %}
+{% if group_tags.size > 0 %}
+  {% assign has_group_tags = true %}
+{% endif %}
+{% for tag in group_tags %}
+<script>
+    (function() {
+        let requestUrl = "/collections/all/{{ tag }}?view=json";
+        let request = new XMLHttpRequest();
+        request.open("GET", requestUrl);
+        request.onload = function() {
+            if (request.status >= 200 && request.status < 300) {
+                let products = JSON.parse(request.response);
+
+                // Sort products A-Z
+                products.sort(function(a, b){
+                  if(a.title < b.title) { return -1; }
+                  if(a.title > b.title) { return 1; }
+                  return 0;
+                });
+
+                // loop through each product
+                $.each(products, function(key, product) {
+                    // --------------
+                    // DO STUFF HERE FOR EACH PRODUCT
+                    console.log(product.title)
+                    // --------------
+                });
+            };
+        };
+        request.send();
+    })();
+</script>
+{% endfor %}
+{% comment %}
+---------------- END PRODUCT GROUPING  ----------------
+{% endcomment %}
+```
+
+### Step 4: Using the grouped product data.
+At this point in time, you now have grouped product data available to use in your theme. However, the big difference at this point in time is that
+
+
+
+### Last Step: Publish theme
+Once you've tested that everything works, be sure to publish the new theme to your store.
+1. From your Shopify admin, go to **Online Store** > **Themes**.
+2. For the theme that you want to publish, click **Actions** > **Publish**.
 
 
 <br>
