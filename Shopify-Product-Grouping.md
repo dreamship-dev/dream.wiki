@@ -65,7 +65,7 @@ View [Shopify docs](https://help.shopify.com/en/manual/using-themes/managing-the
 
 ### Step 3: Adding grouped product data onto the product page
 1. Inside of the code editor, open the `product-template.liquid` file in the `Section` folder.
-2. Paste the following code at the very top of the file:
+2. Paste the following code at the very bottom of the file:
 ```
 {% comment %}
 ---------------- PRODUCT GROUPING  ----------------
@@ -117,14 +117,15 @@ At this point in time, you now have grouped product data available to use on the
 #### Product Dropdown
 Follow this to add a select dropdown similar to other product options (size, color, etc.)
 
-1. Find the product form. It probably looks something like this `{% form 'product'...`
-2. Add a new `<select>` element with the id attribute `ProductTypeSelector`. It should look something similar to below. Be sure to add all of the existing styles classes from your current theme.
+1. Inside of the code editor, open the `product-template.liquid` file in the `Section` folder.
+2. Find the product form. It probably looks something like this `{% form 'product'...`
+3. Add a new `<select>` element with the id attribute `ProductGroupSelector`. It should look something similar to below. Be sure to add all of the existing styles classes from your current theme.
 ```
 {% form 'product' ... %}
 
 <div class="selector-wrapper js product-form__item">
   <label>Product</label>
-  <select class="single-option-selector single-option-selector-product-type product-form__input" id="ProductTypeSelector" data-name="product-type" data-index="option0"></select>
+  <select class="single-option-selector single-option-selector-product-type product-form__input" id="ProductGroupSelector" data-name="product-type" data-index="option0"></select>
 </div>
 
 ...
@@ -132,6 +133,43 @@ Follow this to add a select dropdown similar to other product options (size, col
 ```
 After adding this, you should see an empty select field on your product page like below:
 ![](https://i.ibb.co/HBng94R/Screen-Shot-2019-07-19-at-5-46-40-PM.png)
+
+4. Go back to the top of the file to the first code we pasted in at the bottom. 
+
+Replace the following code:
+```
+// --------------
+// DO STUFF HERE FOR EACH PRODUCT
+console.log(product.title)
+// --------------
+```
+
+With:
+```
+$('#ProductGroupSelector')
+    .append($("<option></option>")
+    .attr("value", product.id)
+    .attr("data-url", product.url)
+    .text(product.title)
+)
+```
+
+This will now add all of the different options into the select dropdown.
+![](https://i.ibb.co/YcmW9Xc/Screen-Shot-2019-07-19-at-5-57-13-PM.png)
+
+
+5. Last we need to add functionality to deal. Underneath the .each loop add the following code:
+```
+```
+
+6. Optional: We can hide the dropdown element until data has been successfully loaded by adding the following 
+code:
+```
+```
+
+Altogether it should look something like this:
+```
+```
 
 
 
