@@ -148,17 +148,17 @@ With:
 ```
 $('#ProductGroupSelect')
     .append($("<option></option>")
-    .attr("value", product.id)
-    .attr("data-url", product.url)
-    .text(product.title)
-)
+        .attr("value", product.id)
+        .attr("data-url", product.url)
+        .text(product.title)
+    )
 ```
 
 This will now add all of the different options into the select dropdown.
 ![](https://i.ibb.co/YcmW9Xc/Screen-Shot-2019-07-19-at-5-57-13-PM.png)
 
 
-5. Last we need to add functionality to deal. Underneath the .each loop add the following code:
+5. Last we need to add functionality to select. Underneath the .each loop add the following code:
 ```
 $('#ProductGroupSelect').val({{ product.id }});
 $('#ProductGroupSelect').change(function() {
@@ -198,10 +198,10 @@ Altogether the code at the bottom should look something like this:
                 $.each(products, function(key, product) {
                    $('#ProductGroupSelect')
                         .append($("<option></option>")
-                        .attr("value", product.id)
-                        .attr("data-url", product.url)
-                        .text(product.title)
-                    )
+                            .attr("value", product.id)
+                            .attr("data-url", product.url)
+                            .text(product.title)
+                        )
                 });
 
                 // select functionality
@@ -220,6 +220,56 @@ Altogether the code at the bottom should look something like this:
 ---------------- END PRODUCT GROUPING  ----------------
 {% endcomment %}
 ```
+
+
+#### Product Thumbnails
+Follow this to add a product thumbnails underneath the details. This section requires you write your own css styles.
+
+1. Inside of the code editor, open the `product-template.liquid` file in the `Section` folder.
+2. Find an area where you want your thumbnails to be. In this example we are putting it under the product description
+3. Add a new `<div>` element with the id attribute `ProductGroupThumbnails`. It should look something similar to below.
+```
+...
+
+<div class="product-single__description rte">
+  {{ product.description }}
+</div>
+      
+<div id="ProductGroupThumbnails"></div>
+...
+```
+
+4. Go back to the top of the file to the first code we pasted in at the bottom. 
+
+Replace the following code if you didn't follow the steps above. Otherwise add below the existing code:
+```
+// --------------
+// DO STUFF HERE FOR EACH PRODUCT
+console.log(product.title)
+// --------------
+```
+
+With:
+```
+$('#ProductGroupThumbnails')
+    .append(`
+        <a class="ProductGroupThumbnailImage" href="${product.url}">
+             <img src="${product.thumbnail}" alt="${product.title}">
+             <!-- Uncomment if you want to add titles or other info -->
+             <!-- <span>${product.title}</span> -->
+        </a>
+    `)
+    .find('.ProductGroupThumbnailImage')
+    .last()
+    .addClass(product.id === {{ product.id }} ? "active" : "")
+```
+
+This will now add all of the thumbnails underneath your description:
+![](https://i.ibb.co/SyRYg5s/Screen-Shot-2019-07-19-at-7-02-14-PM.png)
+
+
+5. You now need to go in and clean up the styles for your thumbnails to match your theme.
+Note: the current product's image has an `active` css class applied to it that you can use to add selected borders, etc.
 
 
 
