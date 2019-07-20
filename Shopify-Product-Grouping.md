@@ -111,7 +111,27 @@ View [Shopify docs](https://help.shopify.com/en/manual/using-themes/managing-the
 ```
 
 ### Step 4: Using the grouped product data.
-At this point in time, you now have grouped product data available to use in your theme. However, the big difference at this point in time is that
+At this point in time, you now have grouped product data available to use on the page, we just need to inject it into different page elements. This part will vary depending on the theme you are using. For demonstration purposes, we will be working off of the default **Debut** theme that all shops start with.
+
+
+#### Product Dropdown
+Follow this to add a select dropdown similar to other product options (size, color, etc.)
+
+1. Find the product form. It probably looks something like this `{% form 'product'...`
+2. Add a new `<select>` element with the id attribute `ProductTypeSelector`. It should look something similar to below. Be sure to add all of the existing styles classes from your current theme.
+```
+{% form 'product' ... %}
+
+<div class="selector-wrapper js product-form__item">
+  <label>Product</label>
+  <select class="single-option-selector single-option-selector-product-type product-form__input" id="ProductTypeSelector" data-name="product-type" data-index="option0"></select>
+</div>
+
+...
+{% endform %}
+```
+After adding this, you should see an empty select field on your product page like below:
+![](https://i.ibb.co/HBng94R/Screen-Shot-2019-07-19-at-5-46-40-PM.png)
 
 
 
