@@ -16,9 +16,9 @@ Product grouping effectively allows sellers to bypass the 100-variant limit by s
 
 The grouping is controlled using product `tags` in Shopify and can easily be edited in Shopify for any product.
 
-![](https://i.ibb.co/KbX3YQp/ezgif-com-optimize.gif)
+![Screenshot 2023-11-08 at 15 27 14](https://github.com/dreamship-dev/dream/assets/3633057/86e6584d-3ea9-4c09-b11d-e5bdc500f195)
 
-This guide assumes you have some knowledge of Theme development, but will keep it as simple as possible for beginners. As of creating this (July 2019), Shopify liquid syntax does not have a way to get all products by a tag. So in order to show grouped products, we need to use a mix of javascript and template code to get everything working.
+This guide assumes you have some knowledge of Theme development. This walkthrough uses the Dawn theme as a starting point. You may have slight differences in your code if you are using different themes.
 
 
 <br>
@@ -65,7 +65,8 @@ View [Shopify docs](https://help.shopify.com/en/manual/using-themes/managing-the
 
 
 ### Step 3: Adding grouped product data onto the product page
-1. Inside of the code editor, open the `product-template.liquid` file in the `Section` folder. Note, if you can not find this file, use the `main-product.liquid` file instead.
+1. Inside of the code editor, open the `main-product.liquid`  file in the `Section` folder.
+Note, if you are using older themes, then you might not have this file. Instead look for the `product-template.liquid` and continue the rest of the steps in that file instead.
 2. Paste the following code at the very bottom of the file:
 ```
 {% comment %}
@@ -137,119 +138,39 @@ View [Shopify docs](https://help.shopify.com/en/manual/using-themes/managing-the
 ```
 
 ### Step 4: Using the grouped product data.
-At this point in time, you now have grouped product data available to use on the page, we just need to inject it into different page elements. This part will vary depending on the theme you are using. For demonstration purposes, we will be working off of the default **Debut** theme that all shops start with.
+At this point in time, you now have grouped product data available to use on the page, we just need to inject it into different page elements. This part will vary depending on the theme you are using. For demonstration purposes, we are working off of the **Dawn** theme made by Shopify.
 
 
 #### Product Dropdown
 Follow this to add a select dropdown similar to other product options (size, color, etc.)
 
-1. Inside of the code editor, open the `product-template.liquid` file in the `Section` folder.
-2. Find the product form. It probably looks something like this `{% form 'product'...`. Note, if you do not have the `product-template.liquid` file or can not find the product form, try and look for the form in `main-product.liquid` and continue the steps below.
-3. Add a new `<select>` element with the id attribute `ProductGroupSelect` with an outer div that has a class attribute `ProductGroup`. It should look something similar to below. Be sure to add all of the existing styles classes from your current theme.
+1. Inside of the code editor, open the `main-product.liquid` file in the `Sections` folder.
+2. Find the product form. It probably looks something like this `{% form 'product'...`.
+3. Add the following code inside of the form product tags.
 ```
-<div hidden id="ProductGroupSelectWrapper" class="ProductGroup select>
-  <label>Product</label>
-  <select class="select__select id="ProductGroupSelect" data-name="product-type" data-index="option0"></select>
+{%- form 'product'-%}
+
+<div hidden id="ProductGroupSelectWrapper" class="product-form__input product-form__input--dropdown">
+  <label class="form__label">Product</label>
+  <div class="select">
+    <select class="select__select" id="ProductGroupSelect" data-name="product-type" data-index="option0"></select>
+    {% render 'icon-caret' %}
+  </div>
 </div>
-...
+
+...EXISTING FORM CODE...
+
 {% endform %}
 ```
-After adding this, you should see an empty select field on your product page like below:
 
-![](https://i.ibb.co/HBng94R/Screen-Shot-2019-07-19-at-5-46-40-PM.png)
+If your product is using group tags, then you should see the new Product dropdown field.
 
-4. Go back to the top of the file to the first code we pasted in at the bottom. 
-
-Replace the following code:
-```
-// --------------
-// DO STUFF HERE FOR EACH PRODUCT
-console.log(product.title)
-// --------------
-```
-
-With:
-```
-var option = document.createElement("option");
-option.value = product.id; // Set its value
-option.setAttribute("data-url", product.url); // Set a data attribute
-option.textContent = product.title; // Set the display text
-document.getElementById('ProductGroupSelect').appendChild(option);
-```
-
-This will now add all of the different options into the select dropdown.
-
-![](https://i.ibb.co/YcmW9Xc/Screen-Shot-2019-07-19-at-5-57-13-PM.png)
+![Screenshot 2023-11-08 at 15 26 28](https://github.com/dreamship-dev/dream/assets/3633057/27949292-8dc2-4866-a00a-3d798ec0241f)
 
 
-5. Last we need to add functionality to select. Underneath the .each loop add the following code:
-```
-var productGroupSelect = document.getElementById('ProductGroupSelect');
-productGroupSelect.value = {{ product.id }};
-productGroupSelect.addEventListener('change', function() {
-  var url = this.options[this.selectedIndex].getAttribute('data-url');
-  location.replace(url);
-});
-```
+Note: You may need to edit the html structure or css class names to match your themes layout structure. It's important that you leave the `ProductGroupSelectWrapper` id attribute and the hidden attribute on the top most `div` element and the `ProductGroupSelect` id attribute on the `select` element. 
 
-Altogether the code at the bottom should look something like this:
-```
-{% comment %}
----------------- PRODUCT GROUPING  ----------------
-{% endcomment %}
-{% assign group_tags = product.tags | where: "group-" %}
-{% assign has_group_tags = false %}
-{% if group_tags.size > 0 %}
-  {% assign has_group_tags = true %}
-{% endif %}
-{% for tag in group_tags %}
-<script>
-(function() {
-    let requestUrl = "/collections/all/{{ tag }}?view=json";
-    let request = new XMLHttpRequest();
-    request.open("GET", requestUrl);
-    request.onload = function() {
-        if (request.status >= 200 && request.status < 300) {
-            let products = JSON.parse(request.response);
 
-            // Sort products A-Z
-            products.sort(function(a, b){
-              if(a.title < b.title) { return -1; }
-              if(a.title > b.title) { return 1; }
-              return 0;
-            });
-
-            // Get the select element
-            let productGroupSelect = document.getElementById('ProductGroupSelect');
-
-            // loop through each product
-            products.forEach(function(product) {
-                // Create a new option element
-                let option = document.createElement("option");
-                option.value = product.id;
-                option.setAttribute("data-url", product.url);
-                option.textContent = product.title;
-
-                // Append the option to the select element
-                productGroupSelect.appendChild(option);
-            });
-
-            // select functionality
-            productGroupSelect.value = {{ product.id }};
-            productGroupSelect.addEventListener('change', function() {
-                let url = this.options[this.selectedIndex].getAttribute('data-url');
-                location.replace(url);
-            });
-        }
-    };
-    request.send();
-})();
-</script>
-{% endfor %}
-{% comment %}
----------------- END PRODUCT GROUPING  ----------------
-{% endcomment %}
-```
 
 
 #### Product Thumbnails
