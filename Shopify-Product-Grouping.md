@@ -39,10 +39,11 @@ View [Shopify docs](https://help.shopify.com/en/manual/using-themes/managing-the
 2. For the theme that you want to edit, click **Actions** > **Edit Code**.
 3. Under Templates, click **Add a new template**
 
-![](https://i.ibb.co/gg71sPB/Screen-Shot-2019-07-19-at-4-43-56-PM.png)
+![Screenshot 2023-11-08 at 14 11 01](https://github.com/dreamship-dev/dream/assets/3633057/d0c121f4-ed51-4d0a-8bae-f9900fc7d4ef)
 
-4. When prompted, create a new template for `collection` and call it `json`.
-![](https://i.ibb.co/QmhZLXV/Screen-Shot-2019-07-19-at-4-45-10-PM.png)
+4. When prompted, create a new template for `collection`, select `liquid` type and call it `json`.
+![Screenshot 2023-11-08 at 14 11 16](https://github.com/dreamship-dev/dream/assets/3633057/66150ca2-0399-48c3-ac74-0603c09b38da)
+
 
 5. Select the newly created file `collection.json.liquid` and paste the following code:
 ```
