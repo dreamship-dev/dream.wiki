@@ -126,6 +126,8 @@ Note, if you are using older themes, then you might not have this file. Instead 
                 let url = this.options[this.selectedIndex].getAttribute('data-url');
                 location.replace(url);
             });
+            
+            // ADD ADDITIONAL CODE HERE
         }
     };
     request.send();
@@ -171,84 +173,154 @@ If your product is using group tags, then you should see the new Product dropdow
 Note: You may need to edit the html structure or css class names to match your themes layout structure. It's important that you leave the `ProductGroupSelectWrapper` id attribute and the hidden attribute on the top most `div` element and the `ProductGroupSelect` id attribute on the `select` element. 
 
 
-
-
-#### Product Thumbnails
+#### OPTIONAL: Product Thumbnails
 Follow this to add a product thumbnails underneath the details. This section requires you write your own css styles.
 
-1. Inside of the code editor, open the `product-template.liquid` file in the `Section` folder.
-2. Find an area where you want your thumbnails to be. In this example we are putting it under the product description
+1. Inside of the code editor, open the `main-product.liquid` file in the `Sections` folder.
+2. Find an area where you want your thumbnails to be. In this example we are putting it above the product description
 3. Add a new `<div>` element with the id attribute `ProductGroupThumbnails`. It should look something similar to below.
 ```
 ...
 
-<div class="product-single__description rte">
-  {{ product.description }}
-</div>
-      
-<div id="ProductGroupThumbnails"></div>
+{%- when 'description' -%}
+  <div id="ProductGroupThumbnails"></div>
+  {%- if product.description != blank -%}
+    <div class="product__description rte quick-add-hidden" {{ block.shopify_attributes }}>
+      {{ product.description }}
+    </div>
+  {%- endif -%}
+
 ...
 ```
 
-4. Go back to the top of the file to the first code we pasted in at the bottom. 
+4. Go back to JS code snippet at the bottom of the file and replace the code with the following:
 
-Replace the following code if you didn't follow the steps above. Otherwise add below the existing code:
 ```
-// --------------
-// DO STUFF HERE FOR EACH PRODUCT
-console.log(product.title)
-// --------------
+{% comment %}
+---------------- PRODUCT GROUPING  ----------------
+{% endcomment %}
+{% assign group_tags = product.tags | where: "group-" %}
+{% assign has_group_tags = false %}
+{% if group_tags.size > 0 %}
+    {% assign has_group_tags = true %}
+{% endif %}
+
+<style>
+  .ProductGroupThumbnailImage.active img {
+    border: 1px solid black;
+  }  
+  .ProductGroupThumbnailImage img {
+    border: 1px solid transparent;
+    width: 80px;
+    height: 80px;
+  }
+</style>
+
+{% for tag in group_tags %}
+    <script>
+        (function () {
+            let requestUrl = "/collections/all/{{ tag }}?view=json";
+            let request = new XMLHttpRequest();
+            request.open("GET", requestUrl);
+            request.onload = function () {
+                if (request.status >= 200 && request.status < 300) {
+                    // Parse products JSON
+                    let products = JSON.parse(request.response);
+
+                    // Get the wrapper element
+                    let productGroupSelectWrapper = document.getElementById('ProductGroupSelectWrapper');
+
+                    // Show if items, else hide
+                    if (products.length > 1) {
+                        productGroupSelectWrapper.removeAttribute('hidden');
+                    } else {
+                        return
+                    }
+
+                    // Sort products A-Z
+                    products.sort(function (a, b) {
+                        if (a.title < b.title) {
+                            return -1;
+                        }
+                        if (a.title > b.title) {
+                            return 1;
+                        }
+                        return 0;
+                    });
+
+                    // Get the select element
+                    let productGroupSelect = document.getElementById('ProductGroupSelect');
+
+                    // Get the element where thumbnails will be appended
+                    var productGroupThumbnails = document.getElementById('ProductGroupThumbnails');
+
+                    // loop through each product
+                    products.forEach(function (product) {
+                        // Create a new option element
+                        let option = document.createElement("option");
+                        option.value = product.id;
+                        option.setAttribute("data-url", product.url);
+                        option.textContent = product.title;
+
+                        // Append the option to the select element
+                        productGroupSelect.appendChild(option);
+
+                        // Create a new anchor element for the thumbnail
+                        var anchor = document.createElement('a');
+                        anchor.setAttribute('class', 'ProductGroupThumbnailImage');
+                        anchor.setAttribute('href', product.url);
+
+                        // Create the image element for the product thumbnail
+                        var img = document.createElement('img');
+                        img.setAttribute('src', product.thumbnail);
+                        img.setAttribute('alt', product.title);
+
+                        // Append the image to the anchor
+                        anchor.appendChild(img);
+
+                        // Optionally append a title or other information
+                        // Uncomment the following lines if needed
+                        // var titleSpan = document.createElement('span');
+                        // titleSpan.textContent = product.title;
+                        // anchor.appendChild(titleSpan);
+
+                        // Append the anchor to the thumbnails container
+                        productGroupThumbnails.appendChild(anchor);
+
+                        // Check if the product id matches and add 'active' class if it does
+                        if (product.id === {{ product.id }}) {
+                            anchor.classList.add('active');
+                        }
+                    });
+
+                    // select functionality
+                    productGroupSelect.value = {{ product.id }};
+                    productGroupSelect.addEventListener('change', function () {
+                        let url = this.options[this.selectedIndex].getAttribute('data-url');
+                        window.location.href = url;
+                    });
+                }
+            };
+            request.send();
+        })();
+    </script>
+{% endfor %}
+{% comment %}
+---------------- END PRODUCT GROUPING  ----------------
+{% endcomment %}
 ```
 
-With:
-```
-// Get the element where thumbnails will be appended
-var productGroupThumbnails = document.getElementById('ProductGroupThumbnails');
-
-// Create a new anchor element for the thumbnail
-var anchor = document.createElement('a');
-anchor.setAttribute('class', 'ProductGroupThumbnailImage');
-anchor.setAttribute('href', product.url);
-
-// Create the image element for the product thumbnail
-var img = document.createElement('img');
-img.setAttribute('src', product.thumbnail);
-img.setAttribute('alt', product.title);
-
-// Append the image to the anchor
-anchor.appendChild(img);
-
-// Optionally append a title or other information
-// Uncomment the following lines if needed
-// var titleSpan = document.createElement('span');
-// titleSpan.textContent = product.title;
-// anchor.appendChild(titleSpan);
-
-// Append the anchor to the thumbnails container
-productGroupThumbnails.appendChild(anchor);
-
-// Check if the product id matches and add 'active' class if it does
-if (product.id === {{ product.id }}) {
-  anchor.classList.add('active');
-}
-```
-
-This will now add all of the thumbnails underneath your description:
-![](https://i.ibb.co/SyRYg5s/Screen-Shot-2019-07-19-at-7-02-14-PM.png)
-
+This will now add all of the thumbnails underneath your description that can be clicked.
+![Screenshot 2023-11-08 at 15 49 50](https://github.com/dreamship-dev/dream/assets/3633057/6a0a20ad-0b13-40d6-913e-6a5f47c5d7ec) 
 
 5. You now need to go in and clean up the styles for your thumbnails to match your theme.
 Note: the current product's image has an `active` css class applied to it that you can use to add selected borders, etc.
-
 
 
 ### Step 5: Publish theme
 Once you've tested that everything works, be sure to publish the new theme to your store.
 1. From your Shopify admin, go to **Online Store** > **Themes**.
 2. For the theme that you want to publish, click **Actions** > **Publish**.
-
-
-<br>
 
 
 ## Product Grouping
