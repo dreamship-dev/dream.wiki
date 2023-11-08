@@ -65,7 +65,7 @@ View [Shopify docs](https://help.shopify.com/en/manual/using-themes/managing-the
 
 
 ### Step 3: Adding grouped product data onto the product page
-1. Inside of the code editor, open the `product-template.liquid` file in the `Section` folder.
+1. Inside of the code editor, open the `product-template.liquid` file in the `Section` folder. Note, if you can not find this file, use the `main-product.liquid` file instead.
 2. Paste the following code at the very bottom of the file:
 ```
 {% comment %}
@@ -78,32 +78,57 @@ View [Shopify docs](https://help.shopify.com/en/manual/using-themes/managing-the
 {% endif %}
 {% for tag in group_tags %}
 <script>
-    (function() {
-        let requestUrl = "/collections/all/{{ tag }}?view=json";
-        let request = new XMLHttpRequest();
-        request.open("GET", requestUrl);
-        request.onload = function() {
-            if (request.status >= 200 && request.status < 300) {
-                let products = JSON.parse(request.response);
+(function() {
+    let requestUrl = "/collections/all/{{ tag }}?view=json";
+    let request = new XMLHttpRequest();
+    request.open("GET", requestUrl);
+    request.onload = function() {
+        if (request.status >= 200 && request.status < 300) {
+            // Parse products JSON
+            let products = JSON.parse(request.response);
+          
+            // Get the wrapper element
+            let productGroupSelectWrapper = document.getElementById('ProductGroupSelectWrapper');
 
-                // Sort products A-Z
-                products.sort(function(a, b){
-                  if(a.title < b.title) { return -1; }
-                  if(a.title > b.title) { return 1; }
-                  return 0;
-                });
+            // Show if items, else hide
+            if (products.length > 1) {
+              productGroupSelectWrapper.removeAttribute('hidden');
+            } else {
+              return
+            }
 
-                // loop through each product
-                $.each(products, function(key, product) {
-                    // --------------
-                    // DO STUFF HERE FOR EACH PRODUCT
-                    console.log(product.title)
-                    // --------------
-                });
-            };
-        };
-        request.send();
-    })();
+            // Sort products A-Z
+            products.sort(function(a, b){
+              if(a.title < b.title) { return -1; }
+              if(a.title > b.title) { return 1; }
+              return 0;
+            });
+          
+            // Get the select element
+            let productGroupSelect = document.getElementById('ProductGroupSelect');
+
+            // loop through each product
+            products.forEach(function(product) {
+                // Create a new option element
+                let option = document.createElement("option");
+                option.value = product.id;
+                option.setAttribute("data-url", product.url);
+                option.textContent = product.title;
+
+                // Append the option to the select element
+                productGroupSelect.appendChild(option);
+            });
+
+            // select functionality
+            productGroupSelect.value = {{ product.id }};
+            productGroupSelect.addEventListener('change', function() {
+                let url = this.options[this.selectedIndex].getAttribute('data-url');
+                location.replace(url);
+            });
+        }
+    };
+    request.send();
+})();
 </script>
 {% endfor %}
 {% comment %}
@@ -119,20 +144,18 @@ At this point in time, you now have grouped product data available to use on the
 Follow this to add a select dropdown similar to other product options (size, color, etc.)
 
 1. Inside of the code editor, open the `product-template.liquid` file in the `Section` folder.
-2. Find the product form. It probably looks something like this `{% form 'product'...`
+2. Find the product form. It probably looks something like this `{% form 'product'...`. Note, if you do not have the `product-template.liquid` file or can not find the product form, try and look for the form in `main-product.liquid` and continue the steps below.
 3. Add a new `<select>` element with the id attribute `ProductGroupSelect` with an outer div that has a class attribute `ProductGroup`. It should look something similar to below. Be sure to add all of the existing styles classes from your current theme.
 ```
-{% form 'product' ... %}
-
-<div class="ProductGroup selector-wrapper js product-form__item">
+<div hidden id="ProductGroupSelectWrapper" class="ProductGroup select>
   <label>Product</label>
-  <select class="single-option-selector single-option-selector-product-type product-form__input" id="ProductGroupSelect" data-name="product-type" data-index="option0"></select>
+  <select class="select__select id="ProductGroupSelect" data-name="product-type" data-index="option0"></select>
 </div>
-
 ...
 {% endform %}
 ```
 After adding this, you should see an empty select field on your product page like below:
+
 ![](https://i.ibb.co/HBng94R/Screen-Shot-2019-07-19-at-5-46-40-PM.png)
 
 4. Go back to the top of the file to the first code we pasted in at the bottom. 
@@ -147,24 +170,25 @@ console.log(product.title)
 
 With:
 ```
-$('#ProductGroupSelect')
-    .append($("<option></option>")
-        .attr("value", product.id)
-        .attr("data-url", product.url)
-        .text(product.title)
-    )
+var option = document.createElement("option");
+option.value = product.id; // Set its value
+option.setAttribute("data-url", product.url); // Set a data attribute
+option.textContent = product.title; // Set the display text
+document.getElementById('ProductGroupSelect').appendChild(option);
 ```
 
 This will now add all of the different options into the select dropdown.
+
 ![](https://i.ibb.co/YcmW9Xc/Screen-Shot-2019-07-19-at-5-57-13-PM.png)
 
 
 5. Last we need to add functionality to select. Underneath the .each loop add the following code:
 ```
-$('#ProductGroupSelect').val({{ product.id }});
-$('#ProductGroupSelect').change(function() {
-    var url = $("#ProductGroupSelect option:selected")[0].attributes['data-url'].value
-    location.replace(url);
+var productGroupSelect = document.getElementById('ProductGroupSelect');
+productGroupSelect.value = {{ product.id }};
+productGroupSelect.addEventListener('change', function() {
+  var url = this.options[this.selectedIndex].getAttribute('data-url');
+  location.replace(url);
 });
 ```
 
@@ -180,41 +204,46 @@ Altogether the code at the bottom should look something like this:
 {% endif %}
 {% for tag in group_tags %}
 <script>
-    (function() {
-        let requestUrl = "/collections/all/{{ tag }}?view=json";
-        let request = new XMLHttpRequest();
-        request.open("GET", requestUrl);
-        request.onload = function() {
-            if (request.status >= 200 && request.status < 300) {
-                let products = JSON.parse(request.response);
+(function() {
+    let requestUrl = "/collections/all/{{ tag }}?view=json";
+    let request = new XMLHttpRequest();
+    request.open("GET", requestUrl);
+    request.onload = function() {
+        if (request.status >= 200 && request.status < 300) {
+            let products = JSON.parse(request.response);
 
-                // Sort products A-Z
-                products.sort(function(a, b){
-                  if(a.title < b.title) { return -1; }
-                  if(a.title > b.title) { return 1; }
-                  return 0;
-                });
+            // Sort products A-Z
+            products.sort(function(a, b){
+              if(a.title < b.title) { return -1; }
+              if(a.title > b.title) { return 1; }
+              return 0;
+            });
 
-                // loop through each product
-                $.each(products, function(key, product) {
-                   $('#ProductGroupSelect')
-                        .append($("<option></option>")
-                            .attr("value", product.id)
-                            .attr("data-url", product.url)
-                            .text(product.title)
-                        )
-                });
+            // Get the select element
+            let productGroupSelect = document.getElementById('ProductGroupSelect');
 
-                // select functionality
-                $('#ProductGroupSelect').val({{ product.id }});
-                $('#ProductGroupSelect').change(function() {
-                    let url =$("#ProductGroupSelect option:selected")[0].attributes['data-url'].value
-                    location.replace(url);
-                });
-            };
-        };
-        request.send();
-    })();
+            // loop through each product
+            products.forEach(function(product) {
+                // Create a new option element
+                let option = document.createElement("option");
+                option.value = product.id;
+                option.setAttribute("data-url", product.url);
+                option.textContent = product.title;
+
+                // Append the option to the select element
+                productGroupSelect.appendChild(option);
+            });
+
+            // select functionality
+            productGroupSelect.value = {{ product.id }};
+            productGroupSelect.addEventListener('change', function() {
+                let url = this.options[this.selectedIndex].getAttribute('data-url');
+                location.replace(url);
+            });
+        }
+    };
+    request.send();
+})();
 </script>
 {% endfor %}
 {% comment %}
@@ -252,17 +281,35 @@ console.log(product.title)
 
 With:
 ```
-$('#ProductGroupThumbnails')
-    .append(`
-        <a class="ProductGroupThumbnailImage" href="${product.url}">
-             <img src="${product.thumbnail}" alt="${product.title}">
-             <!-- Uncomment if you want to add titles or other info -->
-             <!-- <span>${product.title}</span> -->
-        </a>
-    `)
-    .find('.ProductGroupThumbnailImage')
-    .last()
-    .addClass(product.id === {{ product.id }} ? "active" : "")
+// Get the element where thumbnails will be appended
+var productGroupThumbnails = document.getElementById('ProductGroupThumbnails');
+
+// Create a new anchor element for the thumbnail
+var anchor = document.createElement('a');
+anchor.setAttribute('class', 'ProductGroupThumbnailImage');
+anchor.setAttribute('href', product.url);
+
+// Create the image element for the product thumbnail
+var img = document.createElement('img');
+img.setAttribute('src', product.thumbnail);
+img.setAttribute('alt', product.title);
+
+// Append the image to the anchor
+anchor.appendChild(img);
+
+// Optionally append a title or other information
+// Uncomment the following lines if needed
+// var titleSpan = document.createElement('span');
+// titleSpan.textContent = product.title;
+// anchor.appendChild(titleSpan);
+
+// Append the anchor to the thumbnails container
+productGroupThumbnails.appendChild(anchor);
+
+// Check if the product id matches and add 'active' class if it does
+if (product.id === {{ product.id }}) {
+  anchor.classList.add('active');
+}
 ```
 
 This will now add all of the thumbnails underneath your description:
